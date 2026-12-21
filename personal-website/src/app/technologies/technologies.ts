@@ -49,5 +49,6 @@ backendTools = [
   languages = [ //LANGUAGES/
     { name: 'Greek (Primary)', picture: 'assets/images/Greece.png', borderColor: '#5bc2e1' },
     { name: 'English (Fluent)', picture: 'assets/images/UK.png', borderColor: '#de4343' },
+    { name: 'Swedish — Beginner (Currently Learning)', picture: 'assets/images/Sweden.svg', borderColor: '#fecc02' },
   ];
 }
