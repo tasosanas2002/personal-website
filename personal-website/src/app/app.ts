@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { Navbar } from './navbar/navbar';
 import { Footer } from "./footer/footer";
 import { Technologies } from "./technologies/technologies";
+import { Contact } from "./contact/contact";
 
 type GithubRepo = {
   name: string;
@@ -26,7 +27,7 @@ type Project = {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, DatePipe, Navbar, Footer, Technologies],
+  imports: [RouterOutlet, DatePipe, Navbar, Footer, Technologies, Contact],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

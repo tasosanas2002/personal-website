@@ -1,0 +1,59 @@
+<div class="section-heading">
+  <p class="eyebrow">Get in Touch</p>
+  <h2>Contact Me</h2>
+  <p class="contact-intro">Have a project, an opportunity or just a question? Send me a message.</p>
+</div>
+
+<form class="contact-form" #contactForm="ngForm" (ngSubmit)="submit(contactForm)" novalidate>
+  <div class="field-row">
+    <label class="field">
+      <span>Name</span>
+      <input type="text" name="firstName" [(ngModel)]="model.firstName" #firstName="ngModel"
+        required maxlength="100" autocomplete="given-name" />
+      @if (firstName.invalid && firstName.touched) {
+        <small class="field-error">Please enter your name.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Last Name</span>
+      <input type="text" name="lastName" [(ngModel)]="model.lastName" #lastName="ngModel"
+        required maxlength="100" autocomplete="family-name" />
+      @if (lastName.invalid && lastName.touched) {
+        <small class="field-error">Please enter your last name.</small>
+      }
+    </label>
+  </div>
+
+  <label class="field">
+    <span>Email</span>
+    <input type="email" name="email" [(ngModel)]="model.email" #email="ngModel"
+      required email maxlength="254" autocomplete="email" />
+    @if (email.invalid && email.touched) {
+      <small class="field-error">Please enter a valid email address.</small>
+    }
+  </label>
+
+  <label class="field">
+    <span>Message</span>
+    <textarea name="message" rows="6" [(ngModel)]="model.message" #message="ngModel"
+      required maxlength="5000"></textarea>
+    @if (message.invalid && message.touched) {
+      <small class="field-error">Please write a message.</small>
+    }
+  </label>
+
+  <div class="form-footer">
+    <button type="submit" class="btn btn-primary" [disabled]="status() === 'sending'">
+      {{ status() === 'sending' ? 'Sending...' : 'Send Message' }}
+    </button>
+
+    <p class="form-status" aria-live="polite">
+      @if (status() === 'success') {
+        <span class="form-success">Thanks! Your message has been sent.</span>
+      } @else if (status() === 'error') {
+        <span class="form-error">{{ errorMessage() }}</span>
+      }
+    </p>
+  </div>
+</form>
