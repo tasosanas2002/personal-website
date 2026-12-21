@@ -2,6 +2,7 @@ import type { Config } from '@netlify/functions';
 import { getStore } from '@netlify/blobs';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CONTACT_EMAIL = 'tasosanas2002@gmail.com';
 
 const LIMITS = { firstName: 100, lastName: 100, email: 254, message: 5000 } as const;
 
@@ -37,13 +38,45 @@ export default async (req: Request) => {
     return Response.json({ error: 'One or more fields are too long.' }, { status: 400 });
   }
 
+  const apiKey = Netlify.env.get('RESEND_API_KEY');
+  const fromEmail = Netlify.env.get('RESEND_FROM_EMAIL');
+  if (!apiKey || !fromEmail) {
+    console.error('Contact form email is missing RESEND_API_KEY or RESEND_FROM_EMAIL.');
+    return Response.json({ error: 'Could not send your message. Please try again later.' }, { status: 500 });
+  }
+
+  const createdAt = new Date().toISOString();
+  const id = `${createdAt}-${crypto.randomUUID()}`;
   try {
-    const createdAt = new Date().toISOString();
-    const id = `${createdAt}-${crypto.randomUUID()}`;
     await getStore('contact-messages').setJSON(id, { id, firstName, lastName, email, message, createdAt });
   } catch (error) {
     console.error('Failed to save contact message', error);
     return Response.json({ error: 'Could not send your message. Please try again later.' }, { status: 500 });
+  }
+
+  try {
+    const emailResponse = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [CONTACT_EMAIL],
+        reply_to: email,
+        subject: `New contact form message from ${firstName} ${lastName}`.replace(/[\r\n]+/g, ' '),
+        text: `Name: ${firstName} ${lastName}\nEmail: ${email}\n\nMessage:\n${message}`,
+      }),
+    });
+
+    if (!emailResponse.ok) {
+      console.error(`Resend rejected the contact form email with status ${emailResponse.status}.`);
+      return Response.json({ error: 'Could not send your message. Please try again later.' }, { status: 502 });
+    }
+  } catch (error) {
+    console.error('Failed to send contact form email', error);
+    return Response.json({ error: 'Could not send your message. Please try again later.' }, { status: 502 });
   }
 
   return Response.json({ ok: true }, { status: 201 });

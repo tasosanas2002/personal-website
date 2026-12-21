@@ -44,6 +44,15 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ng test
 ```
 
+## Contact form email
+
+The contact form sends submissions to `tasosanas2002@gmail.com` through Resend. In Netlify, add these environment variables:
+
+- `RESEND_API_KEY`: an API key from your Resend account.
+- `RESEND_FROM_EMAIL`: a sender address verified with Resend.
+
+Deploy again after adding the variables. Resend's `onboarding@resend.dev` sender is only suitable for test deliveries to the email address verified in your Resend account; use a verified sender on your own domain for production.
+
 ## Running end-to-end tests
 
 For end-to-end (e2e) testing, run:
